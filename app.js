@@ -104,11 +104,11 @@ const localPersistenceDiagnostics = {
   lastBackupWarning: '',
 };
 const BUILD_INFO = {
-  version: 'v31.0.89',
-  versionNumber: '31.0.89',
-  cacheName: 'the-dye-ledger-v31.0.89',
-  buildDate: '2026-11-17T00:24:40.405Z',
-  buildLabel: 'Recovery Script Versions'
+  version: 'v31.0.90',
+  versionNumber: '31.0.90',
+  cacheName: 'the-dye-ledger-v31.0.90',
+  buildDate: '2027-01-01T11:09:31.000Z',
+  buildLabel: 'Table Semantics and Touch Targets'
 };
 const APP_VERSION = BUILD_INFO.version;
 const BUILD_TIMESTAMP = BUILD_INFO.buildDate;

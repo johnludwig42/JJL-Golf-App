@@ -154,7 +154,7 @@ test('Player Score Summary is compact, stable-ID keyed, and precedes the scoreca
   assert.match(summary, /Player Score Summary/);
   assert.match(summary, /data-player-id="a"/);
   assert.match(summary, /data-player-id="b"/);
-  assert.match(summary, /<th>Gross<\/th><th>Course Net<\/th><th>Course Net \+\/-<\/th>/);
+  assert.match(summary, /<th[^>]*>Gross<\/th><th[^>]*>Course Net<\/th><th[^>]*>Course Net \+\/-<\/th>/);
   const html = f.engine.buildQuickScoreboardView(f.match, f.metrics);
   assert.ok(html.indexOf('Player Score Summary') < html.indexOf('Classic Scorecard'));
   assert.equal(JSON.stringify(f.match), before);
@@ -368,7 +368,7 @@ test('shared Classic Scorecard scroller preserves 18-hole and 9-hole final colum
   assert.match(fullHtml, /<details class="[^"]*quick-classic-scorecard"><summary>Classic Scorecard<\/summary><div class="scorecard-view-controls">[\s\S]*<div class="scorecard-sub tiny">/);
   assert.match(fullHtml, /<div class="scorecard-wrap table-scroll-region" data-scroll-table="classic-scorecard" tabindex="0" role="region"/);
   assert.match(fullHtml, />H18<\/th>/);
-  assert.match(fullHtml, /<th>Out<\/th><th>In<\/th><th>Total<\/th>/);
+  assert.match(fullHtml, /<th[^>]*>Out<\/th><th[^>]*>In<\/th><th[^>]*>Total<\/th>/);
   assert.doesNotMatch(fullHtml, /quick-classic-scorecard[^]*quick-scroll-panel/);
   assert.equal(JSON.stringify(full.match), fullBefore);
 
@@ -379,7 +379,7 @@ test('shared Classic Scorecard scroller preserves 18-hole and 9-hole final colum
   const shortHtml = short.engine.buildQuickScoreboardView(short.match, short.metrics);
   assert.match(shortHtml, />H9<\/th>/);
   assert.doesNotMatch(shortHtml, />H10<\/th>/);
-  assert.match(shortHtml, /<th>Out<\/th><th>Total<\/th>/);
+  assert.match(shortHtml, /<th[^>]*>Out<\/th><th[^>]*>Total<\/th>/);
   assert.equal(JSON.stringify(short.match), shortBefore);
 });
 

@@ -1,5 +1,25 @@
 # The Dye Ledger — PROJECT_CONTEXT.md
 
+January 1, 2027: WP-A11Y-01 Phase 1 v31.0.90, Table Semantics and Touch
+Targets, gives every static and generated table header a scope, lifts dark
+disabled text off the secondary colour, and gives the stat steppers a 44x44
+touch area without moving a visible pixel. Data, storage, scoring, settlement,
+restore and precache behavior are unchanged. The Classic score grid player cell
+stays a td under OD-A1; converting it would break the Player Mode layout.
+F3, the 60 fixed heights, stays open: height to min-height moves a rule between
+override chains and one conversion shrank a control from 44px to 30px, and any
+genuine fix breaks the v31.0.56 frozen-pixel contract by design. The reported
+gross-stepper defect did not exist; the audit had read one stylesheet of three.
+Full suite 1,768/1,768 with no skips. Validator PASS, lint 0 errors and the
+93-warning baseline, simulation comparison 0 failures with 77/77 live-versus-
+mirror exact matches, all seven layout checks passed. Release sanity reported
+7 PASS, 1 WARN and 1 FAIL; the FAIL is the branch-name convention only, since
+the release was prepared on codex/wp-a11y-01-phase1 rather than a release
+branch, to keep the branch name recorded in the sealed evidence accurate.
+No screen reader has been run against these changes; VoiceOver traversal,
+focus landing and hardware Dynamic Type are Phase 2. Merge and device
+acceptance are pending. See BUILD_NOTES_v31.0.90.md.
+
 November 17, 2026: The WP-AUTO-01/02 collaboration supervisor, fake-only and
 never used with real agents, is retired. Its 49 files under
 scripts/collab-supervisor, tests/collab-* and tests/fixtures/collab-supervisor

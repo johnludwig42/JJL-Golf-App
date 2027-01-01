@@ -110,8 +110,8 @@ test('completed Match Summary exposes a safe Create New Match action while retai
 test('compact Play player metadata preserves a full-cell tap target without shrinking score controls', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const css = expandColorTokens(readFileSync(new URL('../style.css', import.meta.url), 'utf8'));
-  assert.match(html, /<th>Strokes<\/th>/);
-  assert.doesNotMatch(html, /<th>Game Stroke<\/th>/);
+  assert.match(html, /<th[^>]*>Strokes<\/th>/);
+  assert.doesNotMatch(html, /<th[^>]*>Game Stroke<\/th>/);
   assert.match(css, /score-player-name\{[\s\S]*min-height:0;[\s\S]*height:auto;[\s\S]*line-height:var\(--leading-heading\);/);
   assert.match(css, /score-player-name\{[\s\S]*max-width:calc\(100% - 12px\);[\s\S]*margin-left:var\(--space-3\);/);
   assert.match(css, /score-player-name::after\{[\s\S]*position:absolute;[\s\S]*inset:0;/);

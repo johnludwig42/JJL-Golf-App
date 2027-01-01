@@ -3,10 +3,10 @@
    or derived from it. Stroke allocation comes from the app's engine, keyed by
    basis; the report never re-derives handicapping.
    ========================================================================== */
-import { composeCompetitionLabel, describeFinalCarry, describeMarginTurningPoint, getWinningMarginPerspective } from './logic.js?v=31.0.89';
+import { composeCompetitionLabel, describeFinalCarry, describeMarginTurningPoint, getWinningMarginPerspective } from './logic.js?v=31.0.90';
 
-import './stroke-play.js?v=31.0.89';
-import { compactFlamtanaEvidence, formatFlamtanaMatchedSteps } from './flamtana-evidence.js?v=31.0.89';
+import './stroke-play.js?v=31.0.90';
+import { compactFlamtanaEvidence, formatFlamtanaMatchedSteps } from './flamtana-evidence.js?v=31.0.90';
 const {buildStrokePlaySummary,roundEntryColors,strokePlayChart,strokePlayStrip,strokePlayCallout,handicapTable,toPar}=globalThis.DYE_LEDGER_STROKE_REPORT;
 
 const packPages = globalThis.packPages;
@@ -664,8 +664,8 @@ if(HAS_MONEY){
       <td class="n ${moneyOf(p.id)<0?'neg':'pos'}">${acct(moneyOf(p.id))}</td></tr>`).join("");
     w.appendChild(h("div",{html:
       `<div class="subhead">By game</div><table>${cols}<thead data-rowhead><tr>
-        <th class="l">Player</th>${gs.map(g=>`<th class="n">${g.name}</th>`).join("")}
-        <th class="n">Total</th></tr></thead><tbody>${rows}</tbody></table>`}));
+        <th scope="col" class="l">Player</th>${gs.map(g=>`<th scope="col" class="n">${g.name}</th>`).join("")}
+        <th scope="col" class="n">Total</th></tr></thead><tbody>${rows}</tbody></table>`}));
     const gross = ROUND.games.reduce((a,g)=>a+Object.values(g.moneyBy).filter(v=>v>0).reduce((x,y)=>x+y,0),0);
     const moved = PAY.reduce((a,x)=>a+x.amt,0);
     w.appendChild(h("div",{html:
@@ -915,7 +915,7 @@ ROUND.games.filter(game=>game.type==="strokeplay" && !game.overviewOnly).forEach
       const money=game.seriesByHole ? (game.sides?.find(side=>side.key===row.id)?.playerIds || sideOf(row.id).map(player=>player.id)).reduce((total,id)=>total+(game.moneyBy[id]||0),0) : (game.moneyBy[row.id]||0);
       return `<tr data-row><td>${tied?'T':''}${rank}</td><td style="color:${SIDES[row.id]?.color||S(row.id)?.color||'#14211c'}">${nameOf(row.id)}</td><td class="n">${row.holesScored}</td><td class="n"><b>${score(row)}</b></td><td class="n">${row.total>0?'+':''}${row.total}</td><td class="n">${acct(money)}</td></tr>`;
     }).join('');
-    const w=h('div');w.innerHTML=`<table data-stroke-standings><thead data-rowhead><tr><th>Rank</th><th>Entry / team</th><th class="n">Holes</th><th class="n">${game.basis==='gross'?'Gross':'Game net'}</th><th class="n">To par</th><th class="n">Winnings</th></tr></thead><tbody>${html}</tbody></table><div class="note">${game.R?.complete?'Final scores; tied scores share a rank.':'Provisional scores; compare only entries with equal completed-hole counts.'}</div>`;
+    const w=h('div');w.innerHTML=`<table data-stroke-standings><thead data-rowhead><tr><th scope="col">Rank</th><th scope="col">Entry / team</th><th scope="col" class="n">Holes</th><th scope="col" class="n">${game.basis==='gross'?'Gross':'Game net'}</th><th scope="col" class="n">To par</th><th scope="col" class="n">Winnings</th></tr></thead><tbody>${html}</tbody></table><div class="note">${game.R?.complete?'Final scores; tied scores share a rank.':'Provisional scores; compare only entries with equal completed-hole counts.'}</div>`;
     return w;
   },{splittable:true,minRows:2});
 });
@@ -946,7 +946,7 @@ add("lb", ()=>{
   }).join("");
   const w=h("div");
   w.innerHTML=`<table><colgroup>${cols.map(c=>`<col style="width:${c[2]}">`).join("")}</colgroup>
-    <thead data-rowhead><tr>${cols.map(c=>`<th class="${c[0]}">${c[1]}</th>`).join("")}</tr></thead>
+    <thead data-rowhead><tr>${cols.map(c=>`<th scope="col" class="${c[0]}">${c[1]}</th>`).join("")}</tr></thead>
     <tbody>${rows}</tbody></table><div class="note" style="padding-top:6px">ADJUSTED GROSS IS FOR INDIVIDUAL HANDICAP POSTING WHEN THE ROUND IS ELIGIBLE. COMBINED TEAM SCORECARDS ARE NOT INDIVIDUAL POSTING SCORES. GAME NET AND COURSE NET USE THEIR DECLARED BASES.${NH<18?' CH IS THE 18-HOLE COURSE HANDICAP BASIS; ALLOC. IS THE NUMBER OF COURSE-NET STROKES APPLIED TO THIS NINE.':''}</div>`;
   return w;
 }, {splittable:true, minRows:3});
@@ -1013,15 +1013,15 @@ if(HAS_SIDES && MARGIN){
       const a=b2(SIDEKEYS[0],x.i), b=b2(SIDEKEYS[1],x.i);
       if(a===null||b===null) return; if(a<b)d0++; else if(b<a)d1++; });
     const altH2H = d1-d0, aggShown = MARGIN.aggregate?MARGIN.aggregate.margin:MARGIN.total;
-    const segCols = MARGIN.segments.map(s=>`<th class="n">${s.label}</th>`).join("");
+    const segCols = MARGIN.segments.map(s=>`<th class="n" scope="col">${s.label}</th>`).join("");
     const nCols = 9 + MARGIN.segments.length;
     const w=h("div");
     w.innerHTML = `<table class="dense"><colgroup>
       <col style="width:22%">${Array.from({length:nCols-1},()=>`<col style="width:${78/(nCols-1)}%">`).join("")}</colgroup>
-      <thead data-rowhead><tr><th class="l">Team</th><th class="n">Gross</th><th class="n">To par</th>
-      <th class="n">Course<br>net</th><th class="n">Net<br>100% off low</th>
-      <th class="n">Featured<br>net</th><th class="n">Holes<br>won</th><th class="n">Halved</th>
-      ${segCols}<th class="n">Match</th></tr></thead><tbody>${rows}</tbody></table>
+      <thead data-rowhead><tr><th scope="col" class="l">Team</th><th scope="col" class="n">Gross</th><th scope="col" class="n">To par</th>
+      <th scope="col" class="n">Course<br>net</th><th scope="col" class="n">Net<br>100% off low</th>
+      <th scope="col" class="n">Featured<br>net</th><th scope="col" class="n">Holes<br>won</th><th scope="col" class="n">Halved</th>
+      ${segCols}<th scope="col" class="n">Match</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="note" style="padding-top:6px">COURSE NET USES EACH PLAYER'S FULL COURSE HANDICAP. 100% OFF LOW IS AN INFORMATIONAL COMPARISON.
       FEATURED NET, HOLES WON, HALVED AND THE SEGMENT COLUMNS ALL USE THE FEATURED COMPETITION — ${FEAT.allowance.label.toUpperCase()}
       (${LOWMAN.name.toUpperCase()}, CH ${LOWCH}). THE OTHER TWO NET COLUMNS DO NOT SETTLE THIS GAME. ${altH2H===aggShown
@@ -1091,7 +1091,7 @@ if(SIXES?.R?.segments?.length){
     const w=h("div",{"data-sixes-segment-table":""});
     SIXES.R.segments.forEach(segment=>{
       const resultByHole=new Map((segment.results||[]).map(row=>[Number(row.holeNumber),row]));
-      const heads=(segment.holes||[]).map(hole=>`<th>${hole}</th>`).join("");
+      const heads=(segment.holes||[]).map(hole=>`<th scope="col">${hole}</th>`).join("");
       const scoreRow=(sideKey,side)=>`<tr data-row><td class="l"><strong>${side.label}</strong></td>${(segment.holes||[]).map(hole=>{
         const row=resultByHole.get(Number(hole));
         const value=sideKey==="A"?row?.aScore:row?.bScore;
@@ -1100,15 +1100,15 @@ if(SIXES?.R?.segments?.length){
       const verdict=segment.decided ? segment.statusText : `${segment.statusText||"In progress"} · not final`;
       w.appendChild(h("div",{"data-sixes-segment":"",html:
         `<div class="subhead">${segment.label}<span>${verdict}</span></div>
-         <table class="sc sixes-results"><colgroup><col style="width:28%">${(segment.holes||[]).map(()=>'<col style="width:9%">').join("")}<col style="width:18%"></colgroup><thead data-rowhead><tr><th class="l">Partnership</th>${heads}<th class="tot">Won</th></tr></thead><tbody>
+         <table class="sc sixes-results"><colgroup><col style="width:28%">${(segment.holes||[]).map(()=>'<col style="width:9%">').join("")}<col style="width:18%"></colgroup><thead data-rowhead><tr><th scope="col" class="l">Partnership</th>${heads}<th scope="col" class="tot">Won</th></tr></thead><tbody>
          ${scoreRow("A",segment.sideA)}${scoreRow("B",segment.sideB)}</tbody></table>`}));
     });
     if(SIXES.R.mode==="points"){
       const standings=(SIXES.R.ranked||[]).map(series=>`<tr data-row><td class="l">${nameCell(S(series.id))}</td><td>${series.total}</td><td class="n">${acct(SIXES.moneyBy?.[series.id]||0)}</td></tr>`).join("");
-      w.appendChild(h("div",{"data-sixes-points":"",html:`<div class="subhead">Player points<span>settlement basis</span></div><table class="dense"><thead data-rowhead><tr><th class="l">Player</th><th>Points</th><th class="n">Settlement</th></tr></thead><tbody>${standings}</tbody></table>`}));
+      w.appendChild(h("div",{"data-sixes-points":"",html:`<div class="subhead">Player points<span>settlement basis</span></div><table class="dense"><thead data-rowhead><tr><th scope="col" class="l">Player</th><th scope="col">Points</th><th scope="col" class="n">Settlement</th></tr></thead><tbody>${standings}</tbody></table>`}));
     }else{
       const settlementRows=(SIXES.playerIds||[]).map(playerId=>`<tr data-row><td class="l">${nameCell(S(playerId))}</td>${SIXES.R.segments.map(segment=>`<td class="n">${segment.decided?acct(segment.amounts?.[playerId]||0):""}</td>`).join("")}<td class="n"><strong>${acct(SIXES.moneyBy?.[playerId]||0)}</strong></td></tr>`).join("");
-      w.appendChild(h("div",{"data-sixes-segment-settlement":"",html:`<div class="subhead">Settlement by segment<span>cross-footed to each player’s net</span></div><table class="dense"><thead data-rowhead><tr><th class="l">Player</th>${SIXES.R.segments.map(segment=>`<th class="n">${segment.label}</th>`).join("")}<th class="n">Net</th></tr></thead><tbody>${settlementRows}</tbody></table>`}));
+      w.appendChild(h("div",{"data-sixes-segment-settlement":"",html:`<div class="subhead">Settlement by segment<span>cross-footed to each player’s net</span></div><table class="dense"><thead data-rowhead><tr><th scope="col" class="l">Player</th>${SIXES.R.segments.map(segment=>`<th scope="col" class="n">${segment.label}</th>`).join("")}<th scope="col" class="n">Net</th></tr></thead><tbody>${settlementRows}</tbody></table>`}));
     }
     w.appendChild(h("p",{class:"scnote",text:SIXES.R.mode==="points"?"Partnerships rotate after every six holes. Each segment is informational; blank cells are unplayed, not ties or zeroes.":"Partnerships rotate after every six holes. Each winning golfer receives the segment stake from one losing golfer; halved segments settle at $0. Blank settlement cells are incomplete."}));
     return w;
@@ -1124,7 +1124,7 @@ if(WOLF?.R?.series.some(series=>series.raw.some(isNum))){
     const name=id=>S(id)?.name||"—";
     const detail=(WOLF.holes||[]).filter(row=>row.resolved).map(row=>`<tr data-row><td>H${row.holeNumber}</td><td class="l">${name(row.wolfPlayerId)}</td><td class="l">${row.choice==="partner"?`Partner · ${name(row.partnerPlayerId)}`:row.choice==="blind"?"Blind Wolf":row.choice==="lone"?"Lone Wolf":"No Wolf"}</td><td class="l">${row.winner==="wolf"?"Wolf side":row.winner==="opponents"?"Opponents":"Tie"}</td></tr>`).join("");
     const standings=(WOLF.R.ranked||[]).map(series=>`<tr data-row><td class="l">${nameCell(S(series.id))}</td><td>${series.total}</td><td class="n">${acct(WOLF.moneyBy?.[series.id]||0)}</td></tr>`).join("");
-    return h("div",{"data-wolf-ledger":"",html:`<div class="subhead">Hole declarations<span>recorded facts and resolved side</span></div><table class="dense"><thead data-rowhead><tr><th>Hole</th><th class="l">Wolf</th><th class="l">Declaration</th><th class="l">Winner</th></tr></thead><tbody>${detail}</tbody></table><div class="subhead">Player points<span>head-to-head settlement</span></div><table class="dense"><thead data-rowhead><tr><th class="l">Player</th><th>Points</th><th class="n">Settlement</th></tr></thead><tbody>${standings}</tbody></table><p class="scnote">Every unique player pair settles its final point differential at the configured dollars per point. Blank or unresolved holes never create points.</p>`});
+    return h("div",{"data-wolf-ledger":"",html:`<div class="subhead">Hole declarations<span>recorded facts and resolved side</span></div><table class="dense"><thead data-rowhead><tr><th scope="col">Hole</th><th scope="col" class="l">Wolf</th><th scope="col" class="l">Declaration</th><th scope="col" class="l">Winner</th></tr></thead><tbody>${detail}</tbody></table><div class="subhead">Player points<span>head-to-head settlement</span></div><table class="dense"><thead data-rowhead><tr><th scope="col" class="l">Player</th><th scope="col">Points</th><th scope="col" class="n">Settlement</th></tr></thead><tbody>${standings}</tbody></table><p class="scnote">Every unique player pair settles its final point differential at the configured dollars per point. Blank or unresolved holes never create points.</p>`});
   },{splittable:true,minRows:2,keepTogetherWhenFits:true});
 }
 
@@ -1136,7 +1136,7 @@ if(NINEPOINT?.R?.series.some(series=>series.raw.some(isNum))){
   add("ninepoint",()=>{
     const nameW=15,totalW=7,holeW=(100-nameW-totalW)/NH;
     const cols=`<colgroup><col style="width:${nameW}%">${Array.from({length:NH},()=>`<col style="width:${holeW}%">`).join("")}<col style="width:${totalW}%"></colgroup>`;
-    const head=`<thead data-rowhead><tr><th class="l">Player</th>${HOLES.map(hole=>`<th>${hole}</th>`).join("")}<th class="tot">Total</th></tr></thead>`;
+    const head=`<thead data-rowhead><tr><th scope="col" class="l">Player</th>${HOLES.map(hole=>`<th scope="col">${hole}</th>`).join("")}<th scope="col" class="tot">Total</th></tr></thead>`;
     const rows=NINEPOINT.R.ranked.map(series=>`<tr data-row><td class="l">${nameCell(S(series.id))}</td>${series.raw.map(value=>`<td>${isNum(value)?value:""}</td>`).join("")}<td class="tot"><strong>${series.total}</strong></td></tr>`).join("");
     const w=h("div",{"data-nine-point-hole-table":"",html:`<table class="sc nine-point-points">${cols}${head}<tbody>${rows}</tbody></table><p class="scnote">Each completed hole distributes exactly nine points among the three selected players. Blank cells are unplayed, not zero-point awards.</p>`});
     return w;
@@ -1176,7 +1176,7 @@ SIDEGAMES.forEach((g,gi)=>{
       w.appendChild(h("div",{html:
         `<div class="subhead">By hole<span>${usd(g.R.pot)} pot</span></div>
          <table class="dense"><colgroup><col style="width:16%"><col style="width:16%"><col style="width:46%"><col style="width:22%"></colgroup>
-         <thead data-rowhead><tr><th class="l">Hole</th><th class="n">Yds</th><th class="l">Winner</th><th class="n">Pot</th></tr></thead>
+         <thead data-rowhead><tr><th scope="col" class="l">Hole</th><th scope="col" class="n">Yds</th><th scope="col" class="l">Winner</th><th scope="col" class="n">Pot</th></tr></thead>
          <tbody>${rows}</tbody></table>`}));
       const pos=P.slice().sort((a,b)=>(g.moneyBy[b.id]||0)-(g.moneyBy[a.id]||0));
       const potentialPots=(g.R.per?.length||0)*(Number(g.R.pot)||0);
@@ -1224,7 +1224,7 @@ if(!P.some(p=>p.statistics)) add("stats", ()=>{
       <td class="n">+${worst} <span class="dim">×${occ}</span></td>${pt}</tr>`;}).join("");
   const w=h("div");
   w.innerHTML=`<table class="dense"><colgroup>${cols.map(c=>`<col style="width:${c[2]}">`).join("")}</colgroup>
-    <thead data-rowhead><tr>${cols.map(c=>`<th class="${c[0]}">${c[1]}</th>`).join("")}</tr></thead>
+    <thead data-rowhead><tr>${cols.map(c=>`<th scope="col" class="${c[0]}">${c[1]}</th>`).join("")}</tr></thead>
     <tbody>${rows}</tbody></table>`;
   return w;
 }, {splittable:true, minRows:3});
@@ -1239,7 +1239,7 @@ function buildTrackedStatisticsPage(page){
   const w=h("div",{class:`ledger-stat-page ledger-stat-page-${page}`});
   const obj=statObj,num=statNum,rate=statRate,avg=statAvg,signed=statSigned;
   const table=(title,note,heads,rows)=>`<div class="subhead" data-ledger-stat-group="${title.toLowerCase().replace(/[^a-z]+/g,"-")}">${title}<span>${note}</span></div>
-    <table class="dense"><thead data-rowhead><tr>${heads.map((x,i)=>`<th class="${i?"n":"l"}">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+    <table class="dense"><thead data-rowhead><tr>${heads.map((x,i)=>`<th scope="col" class="${i?"n":"l"}">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
   const scoring=P.map(p=>{ const s=obj(p.statistics),t=obj(s.tracked),holes=num(s.scoredHoles)||num(p.nPlayed);
     return `<tr data-row><td class="l">${nameCell(p)}</td><td class="n">${holes||"—"}</td><td class="n">${avg(p.tot,holes)}</td>
       <td class="n">${rate(s.birdieOrBetter,holes)}</td><td class="n">${rate(s.parOrBetter,holes)}</td><td class="n">${rate(s.bogeyOrBetter,holes)}</td>
@@ -1346,7 +1346,7 @@ if(ROUND.partnership?.sides?.length){
       return `<tr data-row><td class="l"><strong>${side.name}</strong><br><span class="dim">${side.holes} eligible holes · Actual ${side.actual}</span></td><td class="n">${contribution(partners[0])}</td><td class="n">${contribution(partners[1])}</td><td class="n">${rate(side.redundancy,side.holes)}</td><td class="n">${rate(side.alternations,side.alternationOpportunities)}</td><td class="n">${rescues}</td><td class="n">${side.partnershipGain}</td><td class="n">${rating}</td></tr>`;
     }).join("");
     w.innerHTML=`<div class="subhead" data-ledger-stat-group="partnership">Team Metrics<span>How effectively the partners’ counting scores complemented one another.</span></div>
-      <table class="dense"><colgroup><col style="width:16%"><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:10%"><col style="width:17%"><col style="width:13%"><col style="width:12%"></colgroup><thead data-rowhead><tr><th class="l">Side</th><th class="n">Counted</th><th class="n">Counted</th><th class="n">Tied</th><th class="n">Hand-offs</th><th class="n">Rescues</th><th class="n">Partnership Gain</th><th class="n">Ham &amp; Egg<br>Rating /100</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="dense"><colgroup><col style="width:16%"><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:10%"><col style="width:17%"><col style="width:13%"><col style="width:12%"></colgroup><thead data-rowhead><tr><th scope="col" class="l">Side</th><th scope="col" class="n">Counted</th><th scope="col" class="n">Counted</th><th scope="col" class="n">Tied</th><th scope="col" class="n">Hand-offs</th><th scope="col" class="n">Rescues</th><th scope="col" class="n">Partnership Gain</th><th scope="col" class="n">Ham &amp; Egg<br>Rating /100</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="scnote">Counted shows how often each partner supplied the team’s counting score; when the partners tie for the counting score, both receive Counted credit. Tied is the share of eligible holes on which both partners supplied the same counting score. Hand-offs measure changes between sole contributors on adjacent eligible holes. A Rescue occurs when a player supplies the counting score and beats the partner’s score by at least two strokes; its percentage uses eligible team holes as the denominator. Partnership Gain is the difference between the side’s lowest individual ${partnershipBasis} total and its hole-by-hole ${partnershipBasis} best-ball total—not strokes gained. Ham &amp; Egg Rating is actual hand-offs divided by all possible hole-to-hole transitions, multiplied by 100 (17 possible for 18 holes; 8 for nine). The report shows only the rating; an em dash means the round is incomplete.</p>`;
     return w;
   },{splittable:true,minRows:2,keepTogetherWhenFits:true});
@@ -1380,9 +1380,9 @@ function scorecard(netKey, stkKey, label){
     return `<tr data-row><td class="pl"><b${identityColor(p)?` style="color:${identityColor(p)}"`:''}>${p.name}</b><em>${HAS_SIDES&&SIDES[p.side].name!==p.name?SIDES[p.side].name+" · ":""}${p.tee} · ${handicapLabel}</em></td>
       ${cells}${NH>9?t([p.out,sum(p[netKey],0,half)])+t([p.inn,sum(p[netKey],half)]):""}
       ${t([p.tot,sum(p[netKey])])}</tr>`;}).join("");
-  return `<table class="sc">${cols}<thead data-rowhead><tr><th>Player</th>
-    ${HOLES.map((hh,i)=>`<th class="${i===half-1&&NH>9?'brd':''}">${hh}</th>`).join("")}
-    ${totCols.map(t=>`<th>${t}</th>`).join("")}</tr></thead>
+  return `<table class="sc">${cols}<thead data-rowhead><tr><th scope="col">Player</th>
+    ${HOLES.map((hh,i)=>`<th scope="col" class="${i===half-1&&NH>9?'brd':''}">${hh}</th>`).join("")}
+    ${totCols.map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>
     <tbody>${metaRow("Yds",C.yds)}${metaRow("Par",C.par)}${metaRow("SI",C.si,{totals:false})}${body}</tbody></table>`;
 }
 const MKLEGEND = `<div class="mklegend">

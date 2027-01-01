@@ -104,11 +104,11 @@ const localPersistenceDiagnostics = {
   lastBackupWarning: '',
 };
 const BUILD_INFO = {
-  version: 'v31.0.89',
-  versionNumber: '31.0.89',
-  cacheName: 'the-dye-ledger-v31.0.89',
-  buildDate: '2026-11-17T00:24:40.405Z',
-  buildLabel: 'Recovery Script Versions'
+  version: 'v31.0.90',
+  versionNumber: '31.0.90',
+  cacheName: 'the-dye-ledger-v31.0.90',
+  buildDate: '2027-01-01T11:09:31.000Z',
+  buildLabel: 'Table Semantics and Touch Targets'
 };
 const APP_VERSION = BUILD_INFO.version;
 const BUILD_TIMESTAMP = BUILD_INFO.buildDate;
@@ -2972,8 +2972,8 @@ function renderSharedAssignmentDiagnosticsPanel(match, { context = 'setup' } = {
     <div class="tiny top-gap"><strong>Sync attempts</strong>: ${syncAggregate.attempts} total · ${syncAggregate.successes} completed · ${syncAggregate.partials} partly completed · ${syncAggregate.failures} failed · slowest ${Math.round(syncAggregate.maxElapsedMs || 0)}ms</div>
     <div class="tiny top-gap">Detailed evidence keeps the first and most recent failures within a fixed local-storage budget. Routine successes are summarized rather than listed individually.</div>
     <div class="actions wrap compact-actions top-gap"><button type="button" class="secondary" data-copy-shared-sync-diagnostics>Copy Sync Diagnostics</button></div>
-    <div class="table-scroll top-gap"><table class="mini-table"><thead><tr><th>Participant</th><th>Participant ID</th><th>Device ID</th><th>Current?</th><th>Host?</th><th>Last seen</th></tr></thead><tbody>${participantRows || '<tr><td colspan="6">No participants</td></tr>'}</tbody></table></div>
-    <div class="table-scroll top-gap"><table class="mini-table"><thead><tr><th>Player</th><th>Player ID</th><th>Assigned Participant</th><th>Matches Current?</th><th>Editable?</th></tr></thead><tbody>${playerRows || '<tr><td colspan="5">No players</td></tr>'}</tbody></table></div>
+    <div class="table-scroll top-gap"><table class="mini-table"><thead><tr><th scope="col">Participant</th><th scope="col">Participant ID</th><th scope="col">Device ID</th><th scope="col">Current?</th><th scope="col">Host?</th><th scope="col">Last seen</th></tr></thead><tbody>${participantRows || '<tr><td colspan="6">No participants</td></tr>'}</tbody></table></div>
+    <div class="table-scroll top-gap"><table class="mini-table"><thead><tr><th scope="col">Player</th><th scope="col">Player ID</th><th scope="col">Assigned Participant</th><th scope="col">Matches Current?</th><th scope="col">Editable?</th></tr></thead><tbody>${playerRows || '<tr><td colspan="5">No players</td></tr>'}</tbody></table></div>
     <div class="tiny top-gap"><strong>Metadata Snapshot</strong></div>
     <pre class="diag-json">${escapeHtml(JSON.stringify(snapshot, null, 2))}</pre>
   </details>`;
@@ -3393,11 +3393,11 @@ function buildSixesScorecard(match, metrics) {
   if (sixes.playerIds.length !== 4) return '<div class="tiny">Select 4 players in order to enable the Sixes scorecard.</div>';
   const pointRows = sixes.leaderboard.map(row => `<tr><td class="scorecard-sticky-name"><strong>${escapeHtml(row.name)}</strong></td>${sixes.holes.map(hole => `<td>${hole.completed ? Number(hole.points[row.playerId] || 0) : '—'}</td>`).join('')}<td><strong>${row.total}</strong></td><td>${formatMoneyAccounting(row.amount)}</td></tr>`).join('');
   return `<div class="sixes-scorecard"><div class="tiny"><strong>${sixes.mode === 'points' ? 'Player points determine settlement' : 'Player points · informational'}</strong> · ${sixes.mode === 'points' ? `${formatMoneyAccounting(sixes.pointValue)} per point` : `${formatMoneyAccounting(sixes.stakePerSegment)} per segment`}</div>
-    <div class="scorecard-scroll top-gap"><table class="scorecard-table"><thead><tr><th>Player</th>${sixes.holes.map(hole => `<th>H${hole.holeNumber}</th>`).join('')}<th>Pts</th><th>Payout</th></tr></thead><tbody>${pointRows}</tbody></table></div>
+    <div class="scorecard-scroll top-gap"><table class="scorecard-table"><thead><tr><th scope="col">Player</th>${sixes.holes.map(hole => `<th scope="col">H${hole.holeNumber}</th>`).join('')}<th scope="col">Pts</th><th scope="col">Payout</th></tr></thead><tbody>${pointRows}</tbody></table></div>
     ${sixes.segments.map(segment => `<section class="sixes-segment">
     <div class="sixes-segment-head"><strong>${escapeHtml(segment.label)}</strong><span>${escapeHtml(segment.statusText)}</span></div>
     <div class="tiny">${escapeHtml(segment.sideA.label)} vs ${escapeHtml(segment.sideB.label)} · Holes ${segment.holeNumbers.join(', ')}</div>
-    <div class="scorecard-scroll"><table class="scorecard-table"><thead><tr><th>Side</th>${segment.holes.map(hole => `<th>H${hole.holeNumber}</th>`).join('')}<th>Won</th></tr></thead><tbody>
+    <div class="scorecard-scroll"><table class="scorecard-table"><thead><tr><th scope="col">Side</th>${segment.holes.map(hole => `<th scope="col">H${hole.holeNumber}</th>`).join('')}<th scope="col">Won</th></tr></thead><tbody>
       <tr><td class="scorecard-sticky-name"><strong>${escapeHtml(segment.sideA.label)}</strong></td>${segment.holes.map(hole => `<td>${hole.completed ? hole.aScore : '—'}</td>`).join('')}<td><strong>${segment.holesWonA}</strong></td></tr>
       <tr><td class="scorecard-sticky-name"><strong>${escapeHtml(segment.sideB.label)}</strong></td>${segment.holes.map(hole => `<td>${hole.completed ? hole.bScore : '—'}</td>`).join('')}<td><strong>${segment.holesWonB}</strong></td></tr>
     </tbody></table></div>
@@ -3526,7 +3526,7 @@ function buildWolfScorecard(match, metrics) {
   const playerName = id => getPlayer(id)?.name || id || '—';
   const rows = wolf.holes.map(hole => `<tr><td>H${hole.holeNumber}</td><td>${escapeHtml(playerName(hole.wolfPlayerId))}</td><td>${escapeHtml(hole.noWolf ? 'No Wolf' : hole.choice === 'partner' ? `Partner · ${playerName(hole.partnerPlayerId)}` : hole.choice === 'blind' ? 'Blind Wolf' : hole.choice === 'lone' ? 'Lone Wolf' : 'Undeclared')}</td><td>${hole.resolved ? escapeHtml(hole.winner === 'wolf' ? 'Wolf side' : hole.winner === 'opponents' ? 'Opponents' : 'Tie') : '—'}</td>${wolf.playerIds.map(id => `<td>${hole.resolved ? Number(hole.points[id] || 0) : '—'}</td>`).join('')}</tr>`).join('');
   const totals = `<tr><td colspan="4"><strong>Total</strong></td>${wolf.playerIds.map(id => `<td><strong>${Number(wolf.totals[id] || 0)}</strong><br><small>${formatMoneyAccounting(wolf.amounts[id] || 0)}</small></td>`).join('')}</tr>`;
-  return `<div class="wolf-scorecard"><div class="tiny"><strong>${escapeHtml(formatBasisLabel(wolf.basis))} Wolf</strong> · ${formatMoneyAccounting(wolf.pointValue)} per point · ${wolf.resolvedHoles} resolved hole${wolf.resolvedHoles === 1 ? '' : 's'}${wolf.unresolvedHoles.length ? ` · Needs declarations: ${wolf.unresolvedHoles.join(', ')}` : ''}</div><div class="scorecard-scroll top-gap"><table class="scorecard-table"><thead><tr><th>Hole</th><th>Wolf</th><th>Declaration</th><th>Result</th>${wolf.playerIds.map(id => `<th>${escapeHtml(String(playerName(id)).split(/\s+/)[0])}</th>`).join('')}</tr></thead><tbody>${rows}${totals}</tbody></table></div><div class="tiny top-gap">Tied holes award no points and do not carry. Settlement compares every player pair using final point differentials.</div></div>`;
+  return `<div class="wolf-scorecard"><div class="tiny"><strong>${escapeHtml(formatBasisLabel(wolf.basis))} Wolf</strong> · ${formatMoneyAccounting(wolf.pointValue)} per point · ${wolf.resolvedHoles} resolved hole${wolf.resolvedHoles === 1 ? '' : 's'}${wolf.unresolvedHoles.length ? ` · Needs declarations: ${wolf.unresolvedHoles.join(', ')}` : ''}</div><div class="scorecard-scroll top-gap"><table class="scorecard-table"><thead><tr><th scope="col">Hole</th><th scope="col">Wolf</th><th scope="col">Declaration</th><th scope="col">Result</th>${wolf.playerIds.map(id => `<th scope="col">${escapeHtml(String(playerName(id)).split(/\s+/)[0])}</th>`).join('')}</tr></thead><tbody>${rows}${totals}</tbody></table></div><div class="tiny top-gap">Tied holes award no points and do not carry. Settlement compares every player pair using final point differentials.</div></div>`;
 }
 function computeWolfResults(match, metrics, inputConfig = {}) {
   const cfg = normalizeWolfConfig(inputConfig?.key ? inputConfig : (getWolfConfig(match) || inputConfig));
@@ -3630,7 +3630,7 @@ function buildNinePointScorecard(match, metrics) {
     return '<div class="tiny">Select 3 players in setup to enable the 9-Point game scorecard.</div>';
   }
   const rows = results.leaderboard;
-  const holeHeaders = results.holes.map(h => `<th>H${h.holeNumber}</th>`).join('');
+  const holeHeaders = results.holes.map(h => `<th scope="col">H${h.holeNumber}</th>`).join('');
   const playerRows = rows.map(row => {
     const holeCells = results.holes.map(h => {
       const value = h.completed ? (h.points?.[row.playerId] ?? '—') : '—';
@@ -3644,12 +3644,12 @@ function buildNinePointScorecard(match, metrics) {
     </tr>`;
   }).join('');
   const settlementRows = results.settlements.length
-    ? `<div class="payout-table-wrap top-gap"><table class="settlement-table"><thead><tr><th>From</th><th>To</th><th>Amount</th></tr></thead><tbody>${results.settlements.map(s => `<tr><td>${escapeHtml(getPlayer(s.from)?.name || s.from)}</td><td>${escapeHtml(getPlayer(s.to)?.name || s.to)}</td><td>${formatMoneyAccounting(s.amount)}</td></tr>`).join('')}</tbody></table></div>`
+    ? `<div class="payout-table-wrap top-gap"><table class="settlement-table"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Amount</th></tr></thead><tbody>${results.settlements.map(s => `<tr><td>${escapeHtml(getPlayer(s.from)?.name || s.from)}</td><td>${escapeHtml(getPlayer(s.to)?.name || s.to)}</td><td>${formatMoneyAccounting(s.amount)}</td></tr>`).join('')}</tbody></table></div>`
     : `<div class="tiny top-gap">No settlement yet.</div>`;
   return `<div class="tiny">${escapeHtml(formatBasisLabel(results.basis))} · ${formatMoneyAccounting(results.stakePerPoint)} per point · ${results.completedHoles}/${getPlayableHoleCount(match, metrics?.tee)} holes complete</div>
     <div class="scorecard-wrap nine-point-scorecard-wrap top-gap">
       <table class="scorecard-table nine-point-scorecard-table">
-        <thead><tr><th>Player</th>${holeHeaders}<th>Total</th><th>Payout</th></tr></thead>
+        <thead><tr><th scope="col">Player</th>${holeHeaders}<th scope="col">Total</th><th scope="col">Payout</th></tr></thead>
         <tbody>${playerRows}</tbody>
       </table>
     </div>
@@ -7087,7 +7087,7 @@ function buildPrintMeta(match, metrics, printView = "summary") {
 }
 function buildScrambleTeamScorecard(match, metrics) {
   if (!metrics) return '<div class="tiny">Team scorecard unavailable.</div>';
-  return '<div class="tiny">Two-man Scramble · shared-ball team scores · Course Net · not eligible for individual statistics or handicap posting.</div><div class="player-summary-scroll"><table class="quick-scoreboard-table"><thead><tr><th>Team</th>' + metrics.holeResults.map(h => '<th>H' + h.holeNumber + '</th>').join('') + '<th>Total</th></tr></thead><tbody>' + metrics.teams.map(t => ['gross','net'].map(basis => '<tr><th>' + escapeHtml(getTeamLabel(match,t.team)) + ' ' + (basis === 'gross' ? 'Gross' : 'Net') + '</th>' + metrics.holeResults.map(h => { const score = h.teamScores.find(row => row.team === t.team); return '<td>' + (score?.completed ? score[basis] : score?.inconsistent ? 'Pending' : '—') + '</td>'; }).join('') + '<td>' + (basis === 'gross' ? t.grossTotal : t.netTotal) + '</td></tr>').join('')).join('') + '</tbody></table></div>';
+  return '<div class="tiny">Two-man Scramble · shared-ball team scores · Course Net · not eligible for individual statistics or handicap posting.</div><div class="player-summary-scroll"><table class="quick-scoreboard-table"><thead><tr><th scope="col">Team</th>' + metrics.holeResults.map(h => '<th scope="col">H' + h.holeNumber + '</th>').join('') + '<th scope="col">Total</th></tr></thead><tbody>' + metrics.teams.map(t => ['gross','net'].map(basis => '<tr><th scope="row">' + escapeHtml(getTeamLabel(match,t.team)) + ' ' + (basis === 'gross' ? 'Gross' : 'Net') + '</th>' + metrics.holeResults.map(h => { const score = h.teamScores.find(row => row.team === t.team); return '<td>' + (score?.completed ? score[basis] : score?.inconsistent ? 'Pending' : '—') + '</td>'; }).join('') + '<td>' + (basis === 'gross' ? t.grossTotal : t.netTotal) + '</td></tr>').join('')).join('') + '</tbody></table></div>';
 }
 
 function buildExportPlayerLeaderboard(match, metrics) {
@@ -7106,7 +7106,7 @@ function buildExportPlayerLeaderboard(match, metrics) {
       <td>${p.postableTotal || 0}</td>
     </tr>
   `).join('');
-  const teamHead = showTeamColumn ? '<th>Team</th>' : '';
+  const teamHead = showTeamColumn ? '<th scope="col">Team</th>' : '';
   return `
     ${completion?.isIncomplete ? `<div class="export-section-sub">Through ${completion.completedHoleCount} of ${completion.selectedHoleCount} holes.</div>` : ''}
     <div class="fit-stage" data-fit="width" data-fit-min="0.84">
@@ -7114,7 +7114,7 @@ function buildExportPlayerLeaderboard(match, metrics) {
         <table class="export-table export-player-leaderboard">
           <colgroup><col class="export-player-col">${showTeamColumn ? '<col class="export-team-col">' : ''}<col class="export-result-col"><col class="export-result-col"><col class="export-result-col"><col class="export-result-col"></colgroup>
           <thead>
-            <tr><th>Player</th>${teamHead}<th>Gross</th><th>Course Net</th><th>Course Net to Par</th><th>Postable</th></tr>
+            <tr><th scope="col">Player</th>${teamHead}<th scope="col">Gross</th><th scope="col">Course Net</th><th scope="col">Course Net to Par</th><th scope="col">Postable</th></tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>
@@ -7171,7 +7171,7 @@ function buildScoringByParSummary(match, metrics, { exportView = false, compact 
   const cellText = stat => compact
     ? (stat?.count && Number.isFinite(Number(stat.average)) ? Number(stat.average).toFixed(2) : '—')
     : formatScoringByParCell(stat);
-  const table = `<div class="${exportView ? 'fit-stage' : 'scoring-by-par-scroll table-scroll-region'}"${exportView ? ' data-fit="width" data-fit-min="0.82"' : ' tabindex="0" role="region" aria-label="Scoring by Hole Par; scroll horizontally for all par values"'}><div class="${exportView ? 'fit-box' : ''}"><table class="${tableClass}" aria-label="Scoring by Hole Par"><thead><tr><th>Player</th><th>Par 3</th><th>Par 4</th><th>Par 5</th></tr></thead><tbody>${rows.map(row => `<tr><td>${escapeHtml(row.displayName)}</td>${[3, 4, 5].map(par => `<td>${escapeHtml(cellText(row.byPar[par]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  const table = `<div class="${exportView ? 'fit-stage' : 'scoring-by-par-scroll table-scroll-region'}"${exportView ? ' data-fit="width" data-fit-min="0.82"' : ' tabindex="0" role="region" aria-label="Scoring by Hole Par; scroll horizontally for all par values"'}><div class="${exportView ? 'fit-box' : ''}"><table class="${tableClass}" aria-label="Scoring by Hole Par"><thead><tr><th scope="col">Player</th><th scope="col">Par 3</th><th scope="col">Par 4</th><th scope="col">Par 5</th></tr></thead><tbody>${rows.map(row => `<tr><td>${escapeHtml(row.displayName)}</td>${[3, 4, 5].map(par => `<td>${escapeHtml(cellText(row.byPar[par]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   if (exportView) return `${status}${table}`;
   if (compact) return `<div class="scoring-by-par-summary-compact">${status}${table}</div>`;
   const cards = `<div class="scoring-by-par-cards">${rows.map(row => `<article class="scoring-by-par-card"><strong>${escapeHtml(row.displayName)}</strong>${[3, 4, 5].map(par => `<div><span>Par ${par}</span><b>${escapeHtml(formatScoringByParCell(row.byPar[par]))}</b></div>`).join('')}</article>`).join('')}</div>`;
@@ -7201,7 +7201,7 @@ function buildExportTeamLeaderboard(match, metrics) {
       <div class="fit-box">
         <table class="export-table">
           <thead>
-            <tr><th>Team</th><th>Players</th><th>Gross</th><th>Net</th><th>To Par</th><th>Net Diff</th><th>${showH2h ? 'H2H' : '—'}</th></tr>
+            <tr><th scope="col">Team</th><th scope="col">Players</th><th scope="col">Gross</th><th scope="col">Net</th><th scope="col">To Par</th><th scope="col">Net Diff</th><th scope="col">${showH2h ? 'H2H' : '—'}</th></tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>
@@ -9889,7 +9889,7 @@ function buildSneakySandyPoleyAuditDetail(match, metrics) {
     const running = hole.runningLeader?.tied ? 'Tied' : `${formatSneakySandyPoleyTeamName(ledger, match, hole.runningLeader?.teamId)} +${Number(hole.runningLeader?.margin || 0)}`;
     return `<tr><td>${Number(hole.holeNumber) || ''}</td><td>${escapeHtml(base)}</td><td>${escapeHtml(takeKeep)}</td><td>${escapeHtml(hole.bridge?.label || '1x')}</td><td>${escapeHtml(umbee)}</td><td>${escapeHtml(final)}</td><td>${escapeHtml(running)}</td></tr>`;
   }).join('');
-  return `<section class="export-section export-section-ssp-audit"><div class="export-section-head"><h2>SSP Hole-by-Hole Audit</h2><div class="export-section-sub">Counted SSP holes only; missing or pre-SSP holes are not fabricated.</div></div><div class="fit-stage" data-fit="width" data-fit-min="0.72"><div class="fit-box"><table class="export-table ssp-export-table"><thead><tr><th>Hole</th><th>Raw SSP Points</th><th>Take/Keep</th><th>Multiplier</th><th>Umbee</th><th>Final Hole Total</th><th>Match</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
+  return `<section class="export-section export-section-ssp-audit"><div class="export-section-head"><h2>SSP Hole-by-Hole Audit</h2><div class="export-section-sub">Counted SSP holes only; missing or pre-SSP holes are not fabricated.</div></div><div class="fit-stage" data-fit="width" data-fit-min="0.72"><div class="fit-box"><table class="export-table ssp-export-table"><thead><tr><th scope="col">Hole</th><th scope="col">Raw SSP Points</th><th scope="col">Take/Keep</th><th scope="col">Multiplier</th><th scope="col">Umbee</th><th scope="col">Final Hole Total</th><th scope="col">Match</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
 }
 
 function decorateReportSections(html) {
@@ -9985,7 +9985,7 @@ function buildLedgerTeamBasisTable(match, metrics, record) {
     }));
     return `<tr><td>${escapeHtml(team.displayName)}</td><td>${scored ? gross : '-'}</td><td>${scored ? courseNet : '-'}</td><td>${scored && config100 ? offLow100 : '-'}</td><td>${scored && basis.config ? featuredNet : '-'}</td></tr>`;
   }).join('');
-  return `<section class="export-section report-section--avoid-break" data-ledger-section="team-bases"><div class="export-section-head"><h2>Team Totals</h2><div class="export-section-sub">Each net column declares its handicap basis. Only the Featured Competition settles the featured result.</div></div><div class="fit-stage" data-fit="width" data-fit-min="0.84"><div class="fit-box"><table class="export-table"><thead><tr><th>Team</th><th>Gross</th><th>Net - Full CH</th><th>Net - 100% Off Low</th><th>Net - ${escapeHtml(basis.label)}</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
+  return `<section class="export-section report-section--avoid-break" data-ledger-section="team-bases"><div class="export-section-head"><h2>Team Totals</h2><div class="export-section-sub">Each net column declares its handicap basis. Only the Featured Competition settles the featured result.</div></div><div class="fit-stage" data-fit="width" data-fit-min="0.84"><div class="fit-box"><table class="export-table"><thead><tr><th scope="col">Team</th><th scope="col">Gross</th><th scope="col">Net - Full CH</th><th scope="col">Net - 100% Off Low</th><th scope="col">Net - ${escapeHtml(basis.label)}</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
 }
 
 function buildLedgerEntrySettlement(record, match, metrics) {
@@ -12901,9 +12901,9 @@ function buildClassicScorecard(match, metrics, opts = {}) {
   const holes = getSelectedScoringHoles(match, tee);
   const front = holes.slice(0, Math.min(9, holeCount));
   const back = holeCount > 9 ? holes.slice(9, holeCount) : [];
-  const holeHeader = holes.map(h => `<th class="scorecard-hole-col">H${h.holeNumber}</th>`).join('');
+  const holeHeader = holes.map(h => `<th class="scorecard-hole-col" scope="col">H${h.holeNumber}</th>`).join('');
   const sum = arr => arr.reduce((s,h)=>s+(Number(h)||0),0);
-  const totalColumns = holeCount > 9 ? '<th>Out</th><th>In</th><th>Total</th>' : '<th>Out</th><th>Total</th>';
+  const totalColumns = holeCount > 9 ? '<th scope="col">Out</th><th scope="col">In</th><th scope="col">Total</th>' : '<th scope="col">Out</th><th scope="col">Total</th>';
   const scorecardMetaRow = (label, extractor, { showTotals = true } = {}) => {
     const holeValues = holes.map((h, idx) => extractor(h, idx));
     const outTotal = sum(front.map((h, idx) => extractor(h, idx)));
@@ -12975,7 +12975,7 @@ function buildClassicScorecard(match, metrics, opts = {}) {
   const netDescription = netMode === 'match'
     ? `Match Net for the Featured Competition: ${matchGameConfig?.key === 'nassau' ? `Net Nassau · Best ${normalizeCountingBalls(matchGameConfig.countingBalls, 1)} · ${formatRoundAllowanceLabel(match, normalizeHandicapAllowancePercent(matchGameConfig.handicapAllowancePercent, match.allowance))}` : (matchGameConfig?.key === 'stroke_net' ? 'Stroke Play · full Course Handicap' : `${getGameLabel(matchGameConfig?.key) || 'selected competition'} · ${formatRoundAllowanceLabel(match, normalizeHandicapAllowancePercent(matchGameConfig?.handicapAllowancePercent, match.allowance))}`)}`
     : opts.flamtanaTeamView ? (opts.flamtanaOffLow ? 'Net using strokes off the lowest of all four teams' : 'Course Net using each team’s full Course Handicap') : 'Course Net using each golfer’s full Course Handicap';
-  return `<div class="scorecard-sub tiny">Gross score shown above ${escapeHtml(netDescription)}. Dots indicate ${opts.flamtanaOffLow ? 'off-low handicap' : netMode === 'match' ? 'competition' : 'Course Handicap'} strokes.${escapeHtml(teeNote)}${escapeHtml(partialNote)}</div><div class="scorecard-wrap table-scroll-region" data-scroll-table="classic-scorecard" tabindex="0" role="region" aria-label="Classic scorecard; scroll horizontally to view all holes"><table ${opts.flamtanaTeamView ? 'data-team-scorecard="flamtana"' : ''} class="scorecard-table ${hideTeamColumn ? 'scorecard-no-team-col' : ''}"><thead><tr><th class="scorecard-sticky-name">${blankPlayerHeader ? '' : opts.flamtanaTeamView ? 'Team' : 'Player'}</th>${hideTeamColumn ? '' : '<th class="scorecard-sticky-team">Team</th>'}${holeHeader}${totalColumns}</tr></thead><tbody>${yardageRow}${parRow}${siRow}${playerRows}</tbody></table></div>`;
+  return `<div class="scorecard-sub tiny">Gross score shown above ${escapeHtml(netDescription)}. Dots indicate ${opts.flamtanaOffLow ? 'off-low handicap' : netMode === 'match' ? 'competition' : 'Course Handicap'} strokes.${escapeHtml(teeNote)}${escapeHtml(partialNote)}</div><div class="scorecard-wrap table-scroll-region" data-scroll-table="classic-scorecard" tabindex="0" role="region" aria-label="Classic scorecard; scroll horizontally to view all holes"><table ${opts.flamtanaTeamView ? 'data-team-scorecard="flamtana"' : ''} class="scorecard-table ${hideTeamColumn ? 'scorecard-no-team-col' : ''}"><thead><tr><th scope="col" class="scorecard-sticky-name">${blankPlayerHeader ? '' : opts.flamtanaTeamView ? 'Team' : 'Player'}</th>${hideTeamColumn ? '' : '<th scope="col" class="scorecard-sticky-team">Team</th>'}${holeHeader}${totalColumns}</tr></thead><tbody>${yardageRow}${parRow}${siRow}${playerRows}</tbody></table></div>`;
 }
 
 
@@ -13441,7 +13441,7 @@ function buildLedgerEntryStatisticsSections(match, metrics) {
     const directional = Object.values(tracked.fairwayOutcomes || {}).reduce((sum, outcome) => sum + Number(outcome?.opportunities || 0), 0);
     return `<tr><td><strong>${escapeHtml(row.displayName)}</strong></td><td>${tracked.trackedHoles}</td><td>${directional} / ${tracked.fairwayOpps}</td><td>${tracked.approachOpps} / ${tracked.trackedHoles}</td><td>${tracked.unknownGirHoles}</td><td>${tracked.missingRecoveryLies}</td></tr>`;
   }).join('');
-  const table = (label, headings, rows, description) => `<section class="ledger-stat-group report-section--avoid-break" data-ledger-stat-group="${escapeHtml(label.toLowerCase().replace(/[^a-z]+/g, '-'))}"><h3>${escapeHtml(label)}</h3><div class="export-section-sub">${escapeHtml(description)}</div><div class="fit-stage" data-fit="width" data-fit-min="0.75"><div class="fit-box"><table class="export-table ledger-stat-table"><thead><tr>${headings.map(heading => `<th>${escapeHtml(heading)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
+  const table = (label, headings, rows, description) => `<section class="ledger-stat-group report-section--avoid-break" data-ledger-stat-group="${escapeHtml(label.toLowerCase().replace(/[^a-z]+/g, '-'))}"><h3>${escapeHtml(label)}</h3><div class="export-section-sub">${escapeHtml(description)}</div><div class="fit-stage" data-fit="width" data-fit-min="0.75"><div class="fit-box"><table class="export-table ledger-stat-table"><thead><tr>${headings.map(heading => `<th scope="col">${escapeHtml(heading)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
   return `${table('Scoring', ['Player', 'Holes', 'Average', 'Birdie+', 'Par+', 'Double-Bogey Avoid.', 'Penalty Strokes'], scoringRows, 'Completed, scored holes only. Rates include their supporting fraction; penalties appear only for recorded tracked holes.')}
     ${ballStrikingRows ? table('Ball Striking', ['Player', 'Tracked Holes', 'Fairways', 'GIR', 'Birdie+ Conversion on GIR', 'GIR · Fairway Hit', 'GIR · Fairway Missed', 'Fairway GIR Advantage'], ballStrikingRows, 'Recorded tracked holes only. Birdie+ Conversion on GIR means birdie or better after a recorded GIR, regardless of putt count.') : ''}
     ${shortGameRows ? table('Short Game & Putting', ['Player', 'Tracked Holes', 'Total Putts', 'Putts / Tracked Hole', 'Scrambling', 'Sand Saves'], shortGameRows, 'Scrambling is par or better after a recorded missed GIR. Sand saves use recorded bunker recovery lies as the opportunity denominator.') : ''}
@@ -13477,7 +13477,7 @@ function buildApproachPerformanceStats(match, metrics, { exportView = false, pla
     <td>${formatApproachRate(row.fairwayMissedGirRate, row.totals.fairwayMissedGirs, row.totals.fairwayMissedOpportunities)}</td>
     <td>${formatFairwayGirAdvantage(row.fairwayGirAdvantage)}</td>
   </tr>`).join('');
-  const table = `<table class="${exportView ? 'export-table ' : ''}approach-performance-table" aria-label="Approach performance by fairway result"><thead><tr><th>Player</th><th>GIR · Fairway Hit</th><th>GIR · Fairway Missed</th><th>Fairway GIR Advantage</th></tr></thead><tbody>${body}</tbody></table>`;
+  const table = `<table class="${exportView ? 'export-table ' : ''}approach-performance-table" aria-label="Approach performance by fairway result"><thead><tr><th scope="col">Player</th><th scope="col">GIR · Fairway Hit</th><th scope="col">GIR · Fairway Missed</th><th scope="col">Fairway GIR Advantage</th></tr></thead><tbody>${body}</tbody></table>`;
   const note = '<div class="tiny">Completed par 4 and par 5 holes only. Advantage requires at least two opportunities from both fairway outcomes.</div>';
   if (exportView) return `<div class="approach-performance-export">${heading}${note}${table}</div>`;
   return `<div class="approach-performance-wrap">${heading}${note}<div class="approach-performance-scroll table-scroll-region top-gap" tabindex="0" role="region" aria-label="Approach performance; scroll horizontally for all statistics">${table}</div></div>`;
@@ -13498,7 +13498,7 @@ function buildPlayerRoundInsights(match, metrics, { exportView = false } = {}) {
       <td>${formatPlayerInsightPercent(row.doubleBogeyAvoidanceRate)}</td>
       <td>${row.totals.greensInRegulation ? `${formatPlayerInsightPercent(row.birdieConversionRate)} (${row.totals.convertedGreens}/${row.totals.greensInRegulation})` : '—'}</td>
     </tr>`).join('');
-  const table = `<table class="${exportView ? 'export-table ' : ''}player-insights-table" aria-label="Player Insights"><thead><tr><th>Player</th><th>Holes</th><th>Avg</th><th>Birdie+</th><th>Par+</th><th>Double-Bogey Avoid.</th><th>Birdie Conversion</th></tr></thead><tbody>${body}</tbody></table>`;
+  const table = `<table class="${exportView ? 'export-table ' : ''}player-insights-table" aria-label="Player Insights"><thead><tr><th scope="col">Player</th><th scope="col">Holes</th><th scope="col">Avg</th><th scope="col">Birdie+</th><th scope="col">Par+</th><th scope="col">Double-Bogey Avoid.</th><th scope="col">Birdie Conversion</th></tr></thead><tbody>${body}</tbody></table>`;
   const approach = buildApproachPerformanceStats(match, metrics, { exportView });
   if (exportView) return `${status}<div class="fit-stage" data-fit="width" data-fit-min="0.78"><div class="fit-box">${table}</div></div>${approach}`;
   return `<div class="player-insights-wrap"><div class="section-subhead">Player insights</div><div class="tiny">Gross results on completed holes. Birdie Conversion is birdie-or-better on a recorded green in regulation.</div>${status}<div class="player-insights-scroll table-scroll-region top-gap" tabindex="0" role="region" aria-label="Player Insights; scroll horizontally for all statistics">${table}</div></div>${approach}`;
@@ -13533,7 +13533,7 @@ function buildScoreDistributionPresentation(rows = [], { hideAllZeroColumns = fa
       <div class="tiny">Gross scores only; completed holes only. Hole-in-ones, albatrosses, and triple bogeys or worse are included in Other.${displayNote}</div>
       <div class="score-distribution-scroll table-scroll-region top-gap" data-scroll-table="score-distribution" tabindex="0" role="region" aria-label="Score distribution; scroll horizontally to view all statistics">
         <table class="score-distribution-table${compactClass}">
-          <thead><tr><th>Player</th>${columns.map(column => `<th>${escapeHtml(column.label)}</th>`).join('')}</tr></thead>
+          <thead><tr><th scope="col">Player</th>${columns.map(column => `<th scope="col">${escapeHtml(column.label)}</th>`).join('')}</tr></thead>
           <tbody>${rows.map(({ name, totals }) => `
             <tr>
               <td title="${escapeHtml(name)}"><strong>${escapeHtml(name)}</strong></td>
@@ -13568,7 +13568,7 @@ function buildExportScoreDistributionSummary(match, metrics) {
       <div class="fit-box">
         <table class="export-table export-score-distribution-table">
           <thead>
-            <tr><th>Player</th><th>Eagle</th><th>Birdie</th><th>Par</th><th>Bogey</th><th>Double Bogey</th><th>Other</th></tr>
+            <tr><th scope="col">Player</th><th scope="col">Eagle</th><th scope="col">Birdie</th><th scope="col">Par</th><th scope="col">Bogey</th><th scope="col">Double Bogey</th><th scope="col">Other</th></tr>
           </thead>
           <tbody>${rows.map(({ playerMetric, totals }) => `
             <tr>
@@ -13618,7 +13618,7 @@ function buildExportStatTrackingSummary(match, metrics) {
       <div class="fit-box">
         <table class="export-table export-stat-summary-table">
           <thead>
-            <tr><th>Player</th><th>Tracked Holes</th><th>Fairways</th><th>GIR</th><th>Total Putts</th><th>Avg Putts</th><th>Scrambling</th><th>Sand Saves</th><th>Penalty</th><th>Approach Misses</th></tr>
+            <tr><th scope="col">Player</th><th scope="col">Tracked Holes</th><th scope="col">Fairways</th><th scope="col">GIR</th><th scope="col">Total Putts</th><th scope="col">Avg Putts</th><th scope="col">Scrambling</th><th scope="col">Sand Saves</th><th scope="col">Penalty</th><th scope="col">Approach Misses</th></tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>
@@ -13666,12 +13666,12 @@ function buildPlayerHoleStatSummaryTable(match, metrics, playerMetric, completed
   return `
     <div class="player-hole-stat-grid top-gap">
       <table class="player-hole-stat-table player-hole-stat-fixed" aria-hidden="false">
-        <thead><tr><th>Hole</th></tr></thead>
+        <thead><tr><th scope="col">Hole</th></tr></thead>
         <tbody>${holeRows}</tbody>
       </table>
       <div class="player-hole-stat-scroll" tabindex="0" aria-label="Scrollable hole-by-hole player statistics">
         <table class="player-hole-stat-table player-hole-stat-values">
-          <thead><tr><th>FW</th><th>GIR</th><th>Approach</th><th>Putts</th><th>U&amp;D</th><th>Sandy</th><th>Pen</th></tr></thead>
+          <thead><tr><th scope="col">FW</th><th scope="col">GIR</th><th scope="col">Approach</th><th scope="col">Putts</th><th scope="col">U&amp;D</th><th scope="col">Sandy</th><th scope="col">Pen</th></tr></thead>
           <tbody>${valueRows}</tbody>
         </table>
       </div>
@@ -14113,7 +14113,7 @@ function buildFlamtanaProjectedSettlementView(match, metrics) {
   if (!data.valid) return '<section class="quick-scoreboard-section"><h4>Projected settlement</h4><p>'+escapeHtml(data.error)+'</p></section>';
   const keys = data.components.map(component=>component.key);
   const value = amount => amount === null ? 'Pending' : formatFinalNetSettlementMoney(amount);
-  return '<section class="quick-scoreboard-section quick-settlement-hero" data-settlement-state="'+(data.final?'final':'projected')+'"><h4>'+(data.final?'Final Settlement':'Projected settlement if current standings hold')+'</h4><p class="tiny">'+(data.final?'Saved final amounts.':'Each contest compares its common completed holes. Current ties project a split; final prizes use the saved round rules. Pending contests have no projected total. These are not payments due.')+'</p><p class="tiny">Scroll across for each wager. Golfer names stay visible.</p><div class="player-summary-scroll flamtana-projection-scroll" tabindex="0" role="region" aria-label="Flamtana projected settlement by wager"><table class="quick-scoreboard-table"><thead><tr><th>Golfer</th><th>Combined net</th>'+data.components.map(component=>'<th>'+escapeHtml(component.key==='group1'?'Group 1':component.key==='group2'?'Group 2':component.label)+'</th>').join('')+'</tr></thead><tbody>'+data.rows.map(row => '<tr><td>'+escapeHtml(row.name)+'</td><td><strong>'+value(row.total)+'</strong></td>'+keys.map((key,i) => '<td>'+value(row.values[i])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
+  return '<section class="quick-scoreboard-section quick-settlement-hero" data-settlement-state="'+(data.final?'final':'projected')+'"><h4>'+(data.final?'Final Settlement':'Projected settlement if current standings hold')+'</h4><p class="tiny">'+(data.final?'Saved final amounts.':'Each contest compares its common completed holes. Current ties project a split; final prizes use the saved round rules. Pending contests have no projected total. These are not payments due.')+'</p><p class="tiny">Scroll across for each wager. Golfer names stay visible.</p><div class="player-summary-scroll flamtana-projection-scroll" tabindex="0" role="region" aria-label="Flamtana projected settlement by wager"><table class="quick-scoreboard-table"><thead><tr><th scope="col">Golfer</th><th scope="col">Combined net</th>'+data.components.map(component=>'<th scope="col">'+escapeHtml(component.key==='group1'?'Group 1':component.key==='group2'?'Group 2':component.label)+'</th>').join('')+'</tr></thead><tbody>'+data.rows.map(row => '<tr><td>'+escapeHtml(row.name)+'</td><td><strong>'+value(row.total)+'</strong></td>'+keys.map((key,i) => '<td>'+value(row.values[i])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
 }
 function buildQuickSettlementHero(match, metrics, payout = getPayoutReportContext(match, metrics), record = null) {
   if (getFlamtanaConfig(match) && !isFrozenRoundRecord(record)) return buildFlamtanaProjectedSettlementView(match,metrics);
@@ -14221,7 +14221,7 @@ function buildPlayerSummaryRows(match, metrics, record = null) {
 function buildPlayerSummaryTable(rows, accessibleLabel = 'Player Score Summary') {
   if (!rows.length) return '';
   const score = (row, field) => row.hasTrustedScore && Number.isFinite(Number(row[field])) ? Number(row[field]) : '—';
-  return `<div class="tiny player-summary-net-note">Individual totals use Course Net based on each player’s full Course Handicap.</div><div class="player-summary-scroll"><table class="quick-scoreboard-table quick-player-table player-summary-table" aria-label="${escapeHtml(accessibleLabel)}"><thead><tr><th>#</th><th>Player</th><th>Gross</th><th>Course Net</th><th>Course Net +/-</th><th aria-label="Postable Score"><span aria-hidden="true">Post.</span><span class="sr-only">Postable Score</span></th></tr></thead><tbody>${rows.map(row => `<tr data-player-id="${escapeHtml(row.playerId)}"><td>${row.rank}</td><td title="${escapeHtml(row.displayName)}">${escapeHtml(row.displayName)}</td><td>${score(row, 'gross')}</td><td>${score(row, 'net')}</td><td>${row.hasTrustedScore ? formatToPar(Number(row.netToPar) || 0) : '—'}</td><td>${score(row, 'postableScore')}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tiny player-summary-net-note">Individual totals use Course Net based on each player’s full Course Handicap.</div><div class="player-summary-scroll"><table class="quick-scoreboard-table quick-player-table player-summary-table" aria-label="${escapeHtml(accessibleLabel)}"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Gross</th><th scope="col">Course Net</th><th scope="col">Course Net +/-</th><th scope="col" aria-label="Postable Score"><span aria-hidden="true">Post.</span><span class="sr-only">Postable Score</span></th></tr></thead><tbody>${rows.map(row => `<tr data-player-id="${escapeHtml(row.playerId)}"><td>${row.rank}</td><td title="${escapeHtml(row.displayName)}">${escapeHtml(row.displayName)}</td><td>${score(row, 'gross')}</td><td>${score(row, 'net')}</td><td>${row.hasTrustedScore ? formatToPar(Number(row.netToPar) || 0) : '—'}</td><td>${score(row, 'postableScore')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function buildQuickPlayerScoreSummary(match, metrics, record = null) {
   if (isTeamScoredRound(match)) return '<div class="tiny">Two-man Scramble · scores belong to teams. Individual statistics and handicap posting are unavailable.</div>';
@@ -14276,11 +14276,11 @@ function buildFlamtanaLeaderboards(match, metrics) {
   const number = value => value === null ? '—' : value;
   const cards = data.tables.map(table => `<section class="quick-scoreboard-section flamtana-leaderboard" data-flamtana-leaderboard="${table.key}">
     <h4>${escapeHtml(table.label)}</h4><p class="tiny">${table.holes.length ? 'Net comparison on '+table.holes.length+' common completed holes: '+table.holes.join(', ') : 'Waiting for a common completed hole. Pending pairs are excluded.'}${data.final ? ' · Final'+(table.result.evidence.length>1?' · Card-Off':'') : ' · Live, not final'}</p>
-    <div class="player-summary-scroll"><table class="quick-scoreboard-table"><thead><tr><th>Place</th><th>${table.key==='foursome'?'Foursome':'Team'}</th><th>Net</th><th>Scored</th></tr></thead><tbody>${table.rows.map(row=>`<tr><td>${number(row.rank)}</td><td>${escapeHtml(row.name)}${row.winner?' · Winner':''}</td><td>${number(row.total)}</td><td>${row.completed}/18</td></tr>`).join('')}</tbody></table></div>
+    <div class="player-summary-scroll"><table class="quick-scoreboard-table"><thead><tr><th scope="col">Place</th><th scope="col">${table.key==='foursome'?'Foursome':'Team'}</th><th scope="col">Net</th><th scope="col">Scored</th></tr></thead><tbody>${table.rows.map(row=>`<tr><td>${number(row.rank)}</td><td>${escapeHtml(row.name)}${row.winner?' · Winner':''}</td><td>${number(row.total)}</td><td>${row.completed}/18</td></tr>`).join('')}</tbody></table></div>
     ${table.key==='foursome'?'<p class="tiny">Each hole uses the lower net of its two teams, then sums those hole values.</p>':''}</section>`).join('');
   return `<section class="quick-scoreboard-section"><h4>Flamtana standings</h4><p class="tiny">${data.offLow?'Net uses strokes off the lowest of all four teams.':'Legacy round: net uses full team handicaps.'} Each contest compares the same completed holes across its sides.</p></section>${cards}
     ${data.calcuttaEnabled ? `<section class="quick-scoreboard-section flamtana-leaderboard" data-flamtana-leaderboard="calcutta"><h4>Calcutta</h4><p class="tiny">Pool ${formatMoneyAccounting(data.pool)} · ${data.final?'Final saved payouts':'Projected net if current Big Game leaders win; payments await finalization.'}</p>
-    <div class="player-summary-scroll"><table class="quick-scoreboard-table"><thead><tr><th>Golfer</th><th>Backs</th><th>${data.final?'Final net':'Projected net'}</th></tr></thead><tbody>${data.calcutta.map(row=>`<tr><td>${escapeHtml(row.name)}</td><td>${escapeHtml(getTeamLabel(match,Number(row.pick.slice(1))))}</td><td>${row.amount===null?'Pending':formatFinalNetSettlementMoney(row.amount)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="player-summary-scroll"><table class="quick-scoreboard-table"><thead><tr><th scope="col">Golfer</th><th scope="col">Backs</th><th scope="col">${data.final?'Final net':'Projected net'}</th></tr></thead><tbody>${data.calcutta.map(row=>`<tr><td>${escapeHtml(row.name)}</td><td>${escapeHtml(getTeamLabel(match,Number(row.pick.slice(1))))}</td><td>${row.amount===null?'Pending':formatFinalNetSettlementMoney(row.amount)}</td></tr>`).join('')}</tbody></table></div>
     ${data.shares.filter(share=>share.unbacked).map(share=>'<p class="tiny">'+escapeHtml(getTeamLabel(match,Number(share.teamId.slice(1))))+' is unbacked; its share goes to its two partners.</p>').join('')}</section>` : ''}`;
 }
 
@@ -21501,8 +21501,8 @@ function renderStatTrackingEntry(match, hole, metrics) {
           <table class="stat-matrix-table">
             <thead>
               <tr>
-                <th class="stat-player-col">Player</th>
-                ${columns.map(col => `<th>${escapeHtml(col.label)}</th>`).join('')}
+                <th scope="col" class="stat-player-col">Player</th>
+                ${columns.map(col => `<th scope="col">${escapeHtml(col.label)}</th>`).join('')}
               </tr>
             </thead>
             <tbody>
@@ -24678,11 +24678,11 @@ function renderComboSourceRows(courseId = '', comboSources = null) {
       <table class="hole-grid hole-grid-course combo-grid">
         <thead>
           <tr>
-            <th>Hole</th>
-            <th>Source tee</th>
-            <th>Yds</th>
-            <th>Par</th>
-            <th>SI</th>
+            <th scope="col">Hole</th>
+            <th scope="col">Source tee</th>
+            <th scope="col">Yds</th>
+            <th scope="col">Par</th>
+            <th scope="col">SI</th>
           </tr>
         </thead>
         <tbody>

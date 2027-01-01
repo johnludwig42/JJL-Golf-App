@@ -188,6 +188,8 @@ NEXT:
 - Smart Score Advance preference.
 - Usual partners/groups.
 - Future identity model.
+- **Player phone numbers and identity linking.** Add phone-number collection to player profiles, with country codes and verification status. Link verified numbers to permanent Golfer Identities for player recognition and account claiming. Preserve identity and historical round records when a number changes; define handling for shared, duplicate and reassigned numbers, guest players, visibility, and correction or removal of contact details.
+- **Optional player text alerts.** Define which predefined app events may send an SMS and who receives it. Collect explicit messaging consent separately from phone-number collection, with per-event preferences and opt-out. Scope server-side sending, duplicate prevention, offline-event timing, delivery status, and provider costs before implementation.
 
 ## Near-term Play and Stat Capture redesign
 

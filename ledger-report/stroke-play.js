@@ -139,11 +139,11 @@ function handicapTable(round,featured){
   const signature=game=>JSON.stringify(round.players.map(player=>value(player,game)));
   const collapsed=games.length>0&&games.every(game=>signature(game)===signature(games[0]));
   const columns=collapsed?[games[0]]:games;
-  const heads=columns.map(game=>`<th>${collapsed?'Match Handicap':esc(game.name)}</th>`).join('');
+  const heads=columns.map(game=>`<th scope="col">${collapsed?'Match Handicap':esc(game.name)}</th>`).join('');
   const colors=roundEntryColors(round);
   const body=rows.map(row=>`<tr data-row><td style="color:${colors[row.id]}"><b>${esc(row.name)}</b></td><td>${esc([...new Set(row.members.map(player=>player.tee))].join(' / '))}</td><td>${row.members.map(player=>number(player.index)?player.index.toFixed(1):'—').join(' / ')}</td><td>${total(row.members.map(player=>player.ch))}</td>${columns.map(game=>`<td>${row.members.every(player=>number(value(player,game)))?total(row.members.map(player=>value(player,game))):'—'}</td>`).join('')}</tr>`).join('');
   const foot=games.map(game=>`${esc(game.name)}: ${esc(game.allowance?.label||'No fixed handicap allocation')}`).join('; ');
-  return `<table class="handicap-table"><thead data-rowhead><tr><th>Player / Team</th><th>Tees</th><th>Index</th><th>Course Handicap</th>${heads}</tr></thead><tbody>${body}</tbody></table><p class="scnote">${foot}. Team handicap columns are combined allocations; Detailed gross/net scores and allocated strokes appear in the appendix. Partner indices remain separate.</p>`;
+  return `<table class="handicap-table"><thead data-rowhead><tr><th scope="col">Player / Team</th><th scope="col">Tees</th><th scope="col">Index</th><th scope="col">Course Handicap</th>${heads}</tr></thead><tbody>${body}</tbody></table><p class="scnote">${foot}. Team handicap columns are combined allocations; Detailed gross/net scores and allocated strokes appear in the appendix. Partner indices remain separate.</p>`;
 }
 
 globalThis.DYE_LEDGER_STROKE_REPORT=Object.freeze({reportPalette,roundEntryColors,toPar,buildStrokePlaySummary,strokePlayCallout,strokePlayChart,strokePlayStrip,handicapTable});

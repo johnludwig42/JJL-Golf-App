@@ -6797,7 +6797,7 @@ body.classic-mode-play-active{overflow-x:clip!important;overflow-y:visible!impor
     --color-graphic-fill-neutral: #c2cec7;
     --color-graphic-stroke-info: #a9beb0;
     --color-surface-disabled: #27302b;
-    --color-content-disabled: #b7c6bd;
+    --color-content-disabled: #8f9e96;
     --color-surface-scores-state-badge: #243129;
     --color-content-danger-strong: #ffb4b4;
     --color-surface-navigation-icon: #243129;
@@ -7123,3 +7123,20 @@ body.classic-mode-play-active{overflow-x:clip!important;overflow-y:visible!impor
 .scorecard-table[data-team-scorecard="flamtana"] th:nth-child(2),
 .scorecard-table[data-team-scorecard="flamtana"] td:nth-child(2){position:static;left:auto;z-index:auto!important;text-align:center;box-shadow:none}
 .scorecard-table[data-team-scorecard="flamtana"] thead th:nth-child(2){background:var(--color-surface-scorecard-heading)!important}
+
+
+/* WP-A11Y-01 Phase 1: stat stepper hit areas reach 44x44 without changing the
+   visible control. Height already comes from app-components.css; width is held
+   at 28-30px by .stat-stepper grid columns. */
+.stat-step-btn,
+.stat-matrix-check{position:relative;}
+.stat-step-btn::after,
+.stat-matrix-check::after{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:max(44px,100%);
+  height:max(44px,100%);
+}

@@ -90,9 +90,9 @@ test('counting strokes reconcile to net scores for best-ball and aggregate teams
 test('handicap columns collapse only for matching values and preserve per-game footnotes',()=>{
   const round=reference(),game=round.games[0];
   round.games.push({...game,id:'other',name:'Other Stroke',allowance:{...game.allowance,label:'Alternate allowance'}});
-  assert.equal((handicapTable(round,game).match(/<th>Match Handicap<\/th>/g)||[]).length,1);
+  assert.equal((handicapTable(round,game).match(/<th[^>]*>Match Handicap<\/th>/g)||[]).length,1);
   round.games[1].handicaps={...game.handicaps,p0:9};
-  const table=handicapTable(round,game);assert.match(table,/<th>Other Stroke<\/th>/);assert.doesNotMatch(table,/<th>Match Handicap<\/th>/);
+  const table=handicapTable(round,game);assert.match(table,/<th[^>]*>Other Stroke<\/th>/);assert.doesNotMatch(table,/<th[^>]*>Match Handicap<\/th>/);
   assert.match(table,/White \/ Blue/);
 });
 

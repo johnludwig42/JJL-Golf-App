@@ -4,6 +4,7 @@ import puppeteer from 'puppeteer-core';
 import '../recovery-file.js';
 import { chrome, startServer, visualFixture } from './support/design-browser.js';
 import { loadLiveEngine } from '../scripts/live-engine-adapter.js';
+import { isNonNetworkRequestUrl } from './support/recovery-request-filter.js';
 
 const { buildRecoveryFile, serialize, planRestore, restoreKeys, canonical, sha256Hex } =
   globalThis.DyeLedgerRecoveryFile;
@@ -89,6 +90,7 @@ async function instrument(page, origin, opts = {}) {
   await page.setRequestInterception(true);
   page.on('request', request => {
     const url = request.url();
+    if (isNonNetworkRequestUrl(url)) return request.continue();
     if (opts.missingScript && new URL(url).pathname === '/' + opts.missingScript && url.startsWith(origin + '/')) {
       return request.respond({ status: 404, body: 'Synthetic missing script' });
     }

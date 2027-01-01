@@ -153,6 +153,13 @@ test('landing selector loads legacy templates and missing golfers/courses stay v
     const {page}=await seedSetup(browser,`http://127.0.0.1:${server.address().port}/index.html`,fixture);
     const template=groupTemplate(fixture,1);template.courseId='gone';template.players[0].playerId='gone';
     await page.evaluate(template=>{localStorage.setItem('dyeLedger.matchTemplates.v1',JSON.stringify([template]));localStorage.removeItem('the-dye-ledger-v20:setup-draft');},template);
+    // The app autosaves the setup draft on a 180ms debounce (scheduleSetupDraftSave).
+    // A timer armed during load can re-persist the key the removeItem above just
+    // deleted, and a restored draft puts the page back in create mode, which hides
+    // #setupEntryCard and with it the landing select. Remove it on the next document
+    // instead, after this page is gone and before the new one boots, so the reload
+    // cannot lose that race on a loaded machine.
+    await page.evaluateOnNewDocument(() => { try { localStorage.removeItem('the-dye-ledger-v20:setup-draft'); } catch {} });
     await page.reload({waitUntil:'load'});
     // load fires before asynchronous setup rendering has made the landing controls visible.
     await page.waitForSelector('#savedGroupSetupLandingSelect',{visible:true});
